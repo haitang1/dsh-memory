@@ -17,6 +17,25 @@ const TOOL_NAMES = [
   'memory_browse', 'memory_history', 'memory_rollback', 'memory_sync'
 ]
 
+test('host wiring: a stale lock is re-attempted instead of leaving the host read-only', async () => {
+  const source = await readFile(new URL('../lib/index.js', import.meta.url), 'utf8')
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
+  // A predecessor can exit leaving `.memory.lock` behind, and a host that boots
+  // inside the 60s stale window legitimately loses the startup attempt. That
+  // must schedule bounded re-acquisition and, once taken over, finish the
+  // owner-only initialization; otherwise the plugin stays read-only for the
+  // whole host lifetime (no distillation, no consolidation) with only a warn.
+  assert.match(code, /scheduleLockRecovery\(/, 'startup lock loss must schedule bounded re-acquisition')
+  assert.match(code, /nextLockRetryDelay\(/, 'the re-acquisition schedule must be bounded')
+  assert.match(code, /\.ensureLock\(/, 'late re-acquisition must go through MemoryStore.ensureLock')
+  assert.match(code, /recoverLock\(\)/, 'read-only checks must attempt lock recovery before giving up')
+  assert.match(code, /initializeAsOwner\(\)/, 'owner-only state load must run after a late takeover')
+  assert.doesNotMatch(code, /running read-only'\)\s*\n\s*return/,
+    'startup must not fall back to permanent read-only')
+  assert.match(code, /for \(const timer of lockRetryTimers\) clearTimeout/,
+    'lock recovery timers must be cleared on dispose')
+})
+
 test('host wiring: the removed 0.1.5 settings seam is gone', async () => {
   const source = await readFile(new URL('../lib/index.js', import.meta.url), 'utf8')
   // DSH 0.1.7 removed the provider-side seam this plugin used on the 0.1.5 line:

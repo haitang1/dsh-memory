@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.5.9 (2026-12-09)
+
+### Take over a stale memory-dir lock instead of staying read-only forever
+
+The memory-dir lock is acquired once per host process (`store.acquireLock()` in
+`apply()`). When the previous host exits just before the next one boots, the
+leftover `.memory.lock` is younger than the 60s stale window at that moment, so
+the startup attempt legitimately loses — and nothing retried afterwards. The
+plugin then ran read-only for the whole host lifetime: no turn distillation
+(every turn recorded `no-lock`), no consolidation, and the owner-only state load
+was skipped. The only trace was one startup warning; tools, injection and the
+settings endpoint all looked healthy.
+
+A live instance showed exactly that: `lock owner: false`,
+`skips {"no-lock":11,"retry-exhausted":8}`, `last consolidation` frozen a day
+earlier, while the host itself was fine.
+
+The lock is now re-attempted on a bounded schedule (15s, +30s, +60s, +120s —
+cumulative, so the third attempt lands past the stale window in the worst case).
+A late takeover finishes the owner-only initialization the read-only startup
+skipped, syncs scoped stores, and requests the first consolidation. The
+summarization retry paths, the rollout-capture paths and the idle consolidation
+tick all attempt the same recovery, so a lock lost later in the process lifetime
+is recoverable too; the timers are cleared on dispose. A lock genuinely held by
+another live process still yields the read-only mode (writes keep failing with
+the documented error) and the schedule stops after one warning instead of
+retrying forever.
+
+Tests: 101 → 105 (`ensureLock` takeover and no-op, the bounded schedule, and a
+host-wiring guard that the permanent read-only fallback cannot come back).
+
 ## 0.5.8 (2026-11-18)
 
 ### Inject memory text literally so `{{…}}` in the summary cannot break prompts

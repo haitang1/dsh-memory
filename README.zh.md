@@ -22,7 +22,7 @@ $DSH_HOME/memories/
 - **自动记忆** —— 根代理每轮结束后，用默认模型把新增对话（连同该轮工具活动的有界摘要、以及各子代理最终答复的摘录）蒸馏成 rollout 摘要；累计 `consolidateEvery` 份后重新合并对应作用域摘要（原子写入、版本号递增）。开启 `scopedMemory` 后，rollout 与合并按会话的工作区或项目作用域路由。所有 LLM 调用带超时，绝不阻塞轮次。
 - **种子导入** —— 首次运行时从 `$DSH_HOME/AGENTS.md`（Codex 同步的全局记忆）导入初始摘要，不修改原文件。
 
-当前版本：**0.5.8** —— 发布历史见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本：**0.5.9** —— 发布历史见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 安装
 
@@ -206,7 +206,7 @@ powershell -ExecutionPolicy Bypass -File scripts/sync-install.ps1 -Backup
 
 ## 开发与测试
 
-`npm test` 运行 101 项测试（node:test）：
+`npm test` 运行 105 项测试（node:test）：
 
 - `test/store.test.js` —— 存储语义、journal、历史、归档、作用域，以及 `redactForStorage`（写盘前脱敏，开关可关闭）；
 - `test/automation.test.js` —— auto-memory 技能定义、模型路由回退链（含 DSH 0.1.7 上经 `describe()` 的读取）、`extractMessageText`（user/assistant 事件结构）、有界的工具活动摘要（`formatToolCall`/`formatToolResult`）、子代理与 compaction 摘录格式化、注入预算使用的 token 估算/截断，以及新增可靠性路径背后的纯函数（`budgetState`、`rolloutWindowState`、`nextRetryDelay`、`summaryTargetBytes`、`summaryTargetChars`）；

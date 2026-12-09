@@ -346,6 +346,39 @@ test('active lock makes a second store read-only until released', async (t) => {
   await second.writeAtomic('memory_summary.md', '# DSH memory\n')
   await retry.release()
 })
+test('ensureLock retries a foreign lock and takes it over once stale', async (t) => {
+  const first = await tempStore(t)
+  const second = new MemoryStore(first.dir)
+  const lock = await first.acquireLock()
+  assert.equal(lock.owner, true)
+  // A lock younger than the stale window still loses: that is the legitimate
+  // read-only case, and the plugin retries later instead of blocking writes.
+  const blocked = await second.ensureLock()
+  assert.equal(blocked.owner, false)
+  assert.equal(second.writeBlocked, true)
+  // Once the holder is gone and the lock is stale, the read-only instance must
+  // take it over on a later attempt; without this a fast restart leaves the
+  // whole host read-only until the next restart.
+  const lockPath = join(first.dir, '.memory.lock')
+  const stale = new Date(Date.now() - 120000)
+  await utimes(lockPath, stale, stale)
+  const taken = await second.ensureLock()
+  assert.equal(taken.owner, true)
+  assert.equal(second.writeBlocked, false)
+  await second.writeAtomic('memory_summary.md', '# DSH memory\n')
+  await taken.release()
+})
+
+test('ensureLock is a no-op for the owning store', async (t) => {
+  const store = await tempStore(t)
+  const lock = await store.acquireLock()
+  assert.equal(lock.owner, true)
+  const again = await store.ensureLock()
+  assert.equal(again.owner, true)
+  assert.equal(store.lockOwner, true)
+  await lock.release()
+})
+
 test('scope helpers derive stable per-workspace keys', () => {
   assert.equal(scopeKeyForCwd(''), 'global')
   assert.equal(scopeKeyForCwd('  '), 'global')

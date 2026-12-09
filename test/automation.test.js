@@ -11,6 +11,7 @@ import {
   formatSubagentResult,
   formatToolCall,
   formatToolResult,
+  nextLockRetryDelay,
   nextRetryDelay,
   resolveSummarizeRoute,
   rolloutWindowState,
@@ -232,6 +233,17 @@ test('server entry retains the runtime definitions required by apply', async () 
   assert.match(source, /event\.type === 'tool\/call'/, 'tool/call events must be digested')
   assert.match(source, /event\.type === 'tool\/result'/, 'tool/result events must be digested')
   assert.match(source, /\[tool activity\]/, 'the digest must be marked in the distill input')
+})
+
+test('nextLockRetryDelay schedules bounded re-acquisition attempts', () => {
+  // Cumulative delays put the third attempt (15+30+60 = 105s) past the 60s
+  // stale window in the worst case, then the schedule stops.
+  assert.equal(nextLockRetryDelay(0), 15_000)
+  assert.equal(nextLockRetryDelay(1), 30_000)
+  assert.equal(nextLockRetryDelay(2), 60_000)
+  assert.equal(nextLockRetryDelay(3), 120_000)
+  assert.equal(nextLockRetryDelay(4), null)
+  assert.equal(nextLockRetryDelay(-1), null)
 })
 
 test('nextRetryDelay widens the delay and then gives up', () => {

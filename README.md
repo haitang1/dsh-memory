@@ -22,7 +22,7 @@ $DSH_HOME/memories/
 - **Auto memory** — on each finished turn of a root agent, the new conversation text (plus a bounded digest of the tools it ran, and of any subagent’s final answer) is distilled with the default model into a rollout summary. Every `consolidateEvery` summaries, the scope's summary is re-merged (atomic write, version bump). With `scopedMemory`, rollouts and consolidation route to the session's workspace or project scope. All LLM work is queued, timed out, and never blocks a turn.
 - **Seeding** — on first run the plugin seeds the summary from `$DSH_HOME/AGENTS.md` (the Codex-synced global memory) without modifying it.
 
-Current release: **0.5.8** — see [CHANGELOG.md](CHANGELOG.md) for the release history.
+Current release: **0.5.9** — see [CHANGELOG.md](CHANGELOG.md) for the release history.
 
 ## Install
 
@@ -223,7 +223,7 @@ Tools accept a `scope` argument (`global` | `workspace` | `project`); the projec
 
 ## Development & testing
 
-`npm test` runs 101 tests (node:test):
+`npm test` runs 105 tests (node:test):
 
 - `test/store.test.js` — store semantics, journal, history, archiving, scopes, and `redactForStorage` (secrets are scrubbed before persisting, and the switch can be turned off);
 - `test/automation.test.js` — the auto-memory skill definition, the model-route fallback chain (including the `describe()`-based read on DSH 0.1.7), `extractMessageText` (user/assistant event shapes), the bounded tool-activity digest (`formatToolCall`/`formatToolResult`), the subagent and compaction excerpt formatters, the token estimator/bounder used by the injection budget, and the pure helpers behind the new reliability paths (`budgetState`, `rolloutWindowState`, `nextRetryDelay`, `summaryTargetBytes`, `summaryTargetChars`);
