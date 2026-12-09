@@ -1,5 +1,5 @@
 /**
- * dsh-memory Web client bundle (`@dsh-external/dsh-memory/client`).
+ * dsh-memory Web client bundle (`@haitang/dsh-memory/client`).
  *
  * A `window.__ModuleLoader__.load` bundle registering the "Memory" card on the
  * `settings.plugin.item` slot. Loaded by the DSH client module system via the

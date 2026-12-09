@@ -3,4 +3,4 @@
 # their profile patch row with the same id.
 - insert:
     - id: dsh-memory
-      name: '@dsh-external/dsh-memory'
+      name: '@haitang/dsh-memory'

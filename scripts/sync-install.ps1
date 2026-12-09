@@ -10,7 +10,7 @@
   DeepSeek Harness. A restart is required for DSH to load the new code.
 
   Default target:
-    ~/.dsh/profiles/web/node_modules/@dsh-external/dsh-memory
+    ~/.dsh/profiles/web/node_modules/@haitang/dsh-memory
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File scripts/sync-install.ps1 -DryRun
@@ -18,7 +18,7 @@
 #>
 param(
   [string]$SourceDir = 'E:\git\github\dsh-Plugin',
-  [string]$TargetDir = (Join-Path $env:USERPROFILE '.dsh\profiles\web\node_modules\@dsh-external\dsh-memory'),
+  [string]$TargetDir = (Join-Path $env:USERPROFILE '.dsh\profiles\web\node_modules\@haitang\dsh-memory'),
   [switch]$DryRun,
   [switch]$Backup
 )

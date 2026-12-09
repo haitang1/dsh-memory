@@ -22,22 +22,41 @@ $DSH_HOME/memories/
 - **Auto memory** — on each finished turn of a root agent, the new conversation text (plus a bounded digest of the tools it ran, and of any subagent’s final answer) is distilled with the default model into a rollout summary. Every `consolidateEvery` summaries, the scope's summary is re-merged (atomic write, version bump). With `scopedMemory`, rollouts and consolidation route to the session's workspace or project scope. All LLM work is queued, timed out, and never blocks a turn.
 - **Seeding** — on first run the plugin seeds the summary from `$DSH_HOME/AGENTS.md` (the Codex-synced global memory) without modifying it.
 
-Current release: **0.5.9** — see [CHANGELOG.md](CHANGELOG.md) for the release history.
+Current release: **0.6.0** — see [CHANGELOG.md](CHANGELOG.md) for the release history.
 
 ## Install
 
-The plugin ships from GitHub (release tags and commit shas) — **there is no npm package**, so `npm install @dsh-external/dsh-memory` is not a supported path. Both paths below need a DeepSeek Harness restart afterwards.
+The plugin is published on **npm** as `@haitang/dsh-memory`; GitHub release tags and commit shas remain a supported install source. Either path needs a DeepSeek Harness restart afterwards.
 
 **Recommended: install through the DSH CLI.** It writes the dependency into the profile, resolves it with pnpm, and the bundle patch mounts the row automatically (no `cordis.patch.yml` editing):
 
 ```bash
-dsh plugin --profile <profile> add 'github:haitang1/dsh-memory#v0.5.7'
+dsh plugin --profile <profile> add '@haitang/dsh-memory@0.6.0'
 ```
 
-Pin a release tag (`#v0.5.7`) or a commit sha; without a suffix the default branch is installed. The CLI forwards its arguments to pnpm, so **updating** is the same command with a newer ref, and **uninstalling** is:
+In mainland China pass the mirror registry (the CLI forwards it to pnpm):
+
+```bash
+dsh plugin --profile <profile> add '@haitang/dsh-memory@0.6.0' --registry=https://registry.npmmirror.com
+```
+
+**Updating** is the same command with a newer version (`@0.6.1`, …); **uninstalling** is:
+
+```bash
+dsh plugin --profile <profile> remove @haitang/dsh-memory
+```
+
+GitHub alternative (no npm registry involved; pin a tag or commit sha, or omit the suffix for the default branch):
+
+```bash
+dsh plugin --profile <profile> add 'github:haitang1/dsh-memory#v0.6.0'
+```
+
+**Upgrading from the pre-0.6 name** (`@dsh-external/dsh-memory`, GitHub-only): remove the old bundle, then add the new package. Memory files are untouched:
 
 ```bash
 dsh plugin --profile <profile> remove @dsh-external/dsh-memory
+dsh plugin --profile <profile> add '@haitang/dsh-memory@0.6.0'
 ```
 
 (`<profile>` is the profile directory name, e.g. `desktop` or `web`.) Memory files under `$DSH_HOME/memories` are never touched by install, update or removal.
@@ -47,7 +66,7 @@ dsh plugin --profile <profile> remove @dsh-external/dsh-memory
 1. Copy the package into the profile's external plugin directory:
 
    ```powershell
-   Copy-Item -Recurse ...\dsh-memory "$env:USERPROFILE\.dsh\profiles\<profile>\node_modules\@dsh-external\dsh-memory"
+   Copy-Item -Recurse ...\dsh-memory "$env:USERPROFILE\.dsh\profiles\<profile>\node_modules\@haitang\dsh-memory"
    ```
 
 2. Add a loader row to `~/.dsh/profiles/<profile>/cordis.patch.yml` — it must be an `insert` entry; a standalone `- id:` row only overrides an existing bundle row and will not mount the plugin:
@@ -55,7 +74,7 @@ dsh plugin --profile <profile> remove @dsh-external/dsh-memory
    ```yaml
    - insert:
        - id: dsh-memory
-         name: '@dsh-external/dsh-memory'
+         name: '@haitang/dsh-memory'
          config:
            maxBytes: 24000
            autoSummarize: true

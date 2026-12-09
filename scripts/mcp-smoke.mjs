@@ -5,14 +5,14 @@
 //   node scripts/mcp-smoke.mjs [binPath] [memoryDir]
 //
 // Defaults:
-//   binPath  ~/.dsh/profiles/web/node_modules/@dsh-external/dsh-memory/bin/dsh-memory-mcp.mjs
+//   binPath  ~/.dsh/profiles/web/node_modules/@haitang/dsh-memory/bin/dsh-memory-mcp.mjs
 //   memoryDir is a fresh temporary directory
 import { spawn } from 'node:child_process'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir, homedir } from 'node:os'
 import { join } from 'node:path'
 
-const bin = process.argv[2] || join(homedir(), '.dsh', 'profiles', 'web', 'node_modules', '@dsh-external', 'dsh-memory', 'bin', 'dsh-memory-mcp.mjs')
+const bin = process.argv[2] || join(homedir(), '.dsh', 'profiles', 'web', 'node_modules', '@haitang', 'dsh-memory', 'bin', 'dsh-memory-mcp.mjs')
 const dir = process.argv[3] || await mkdtemp(join(tmpdir(), 'dsh-memory-mcp-smoke-'))
 const child = spawn(process.execPath, [bin], {
   env: { ...process.env, DSH_MEMORY_DIR: dir },

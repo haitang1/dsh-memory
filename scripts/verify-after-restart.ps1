@@ -13,7 +13,7 @@
 #>
 param(
   [string]$SourceDir = 'E:\git\github\dsh-Plugin',
-  [string]$TargetDir = (Join-Path $env:USERPROFILE '.dsh\profiles\web\node_modules\@dsh-external\dsh-memory'),
+  [string]$TargetDir = (Join-Path $env:USERPROFILE '.dsh\profiles\web\node_modules\@haitang\dsh-memory'),
   [string]$ApiProxyFile = (Join-Path $env:USERPROFILE '.dsh\profiles\node_modules\@deepseek-ai\dsh-host-apiproxy\lib\index.js'),
   [switch]$SkipMcpSmoke,
   [switch]$SkipWebSettingsCheck

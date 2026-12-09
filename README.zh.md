@@ -22,22 +22,41 @@ $DSH_HOME/memories/
 - **自动记忆** —— 根代理每轮结束后，用默认模型把新增对话（连同该轮工具活动的有界摘要、以及各子代理最终答复的摘录）蒸馏成 rollout 摘要；累计 `consolidateEvery` 份后重新合并对应作用域摘要（原子写入、版本号递增）。开启 `scopedMemory` 后，rollout 与合并按会话的工作区或项目作用域路由。所有 LLM 调用带超时，绝不阻塞轮次。
 - **种子导入** —— 首次运行时从 `$DSH_HOME/AGENTS.md`（Codex 同步的全局记忆）导入初始摘要，不修改原文件。
 
-当前版本：**0.5.9** —— 发布历史见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本：**0.6.0** —— 发布历史见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 安装
 
-插件通过 GitHub 发布（release tag 与 commit sha）——**没有 npm 包**，`npm install @dsh-external/dsh-memory` 不是受支持的安装方式。下面两种方式之后都需要重启 DeepSeek Harness。
+插件已发布到 **npm** 公共仓库：`@haitang/dsh-memory`；GitHub release tag 与 commit sha 仍是受支持的安装来源。两种方式之后都需要重启 DeepSeek Harness。
 
 **推荐：用 DSH CLI 安装。** 它会把依赖写进 profile、用 pnpm 解析，并由 bundle patch 自动挂载插件行（无需手改 `cordis.patch.yml`）：
 
 ```bash
-dsh plugin --profile <profile> add 'github:haitang1/dsh-memory#v0.5.7'
+dsh plugin --profile <profile> add '@haitang/dsh-memory@0.6.0'
 ```
 
-可钉 release tag（`#v0.5.7`）或 commit sha；不带后缀则安装默认分支。CLI 把参数转发给 pnpm，因此**升级**就是换新 ref 再执行一次同样的命令，**卸载**是：
+中国大陆可加镜像源（CLI 会把参数转发给 pnpm）：
+
+```bash
+dsh plugin --profile <profile> add '@haitang/dsh-memory@0.6.0' --registry=https://registry.npmmirror.com
+```
+
+**升级**就是换新版本号执行同一条命令（`@0.6.1` …）；**卸载**是：
+
+```bash
+dsh plugin --profile <profile> remove @haitang/dsh-memory
+```
+
+GitHub 备用方式（不经过 npm registry；可钉 tag 或 commit sha，不带后缀则安装默认分支）：
+
+```bash
+dsh plugin --profile <profile> add 'github:haitang1/dsh-memory#v0.6.0'
+```
+
+**从 0.6 之前的旧名升级**（`@dsh-external/dsh-memory`，仅 GitHub 安装）：先移除旧 bundle，再安装新包；记忆文件不受影响：
 
 ```bash
 dsh plugin --profile <profile> remove @dsh-external/dsh-memory
+dsh plugin --profile <profile> add '@haitang/dsh-memory@0.6.0'
 ```
 
 （`<profile>` 是 profile 目录名，如 `desktop` 或 `web`。）`$DSH_HOME/memories` 下的记忆文件不会被安装、升级或卸载改动。
@@ -47,7 +66,7 @@ dsh plugin --profile <profile> remove @dsh-external/dsh-memory
 1. 将包复制到 profile 的外部插件目录：
 
    ```powershell
-   Copy-Item -Recurse ...\dsh-memory "$env:USERPROFILE\.dsh\profiles\<profile>\node_modules\@dsh-external\dsh-memory"
+   Copy-Item -Recurse ...\dsh-memory "$env:USERPROFILE\.dsh\profiles\<profile>\node_modules\@haitang\dsh-memory"
    ```
 
 2. 在 `~/.dsh/profiles/<profile>/cordis.patch.yml` 中追加 loader 行——必须是 `insert` 条目；独立的 `- id:` 行只用于覆盖已存在的 bundle 行，不会挂载新插件：
@@ -55,7 +74,7 @@ dsh plugin --profile <profile> remove @dsh-external/dsh-memory
    ```yaml
    - insert:
        - id: dsh-memory
-         name: '@dsh-external/dsh-memory'
+         name: '@haitang/dsh-memory'
          config:
            maxBytes: 24000
            autoSummarize: true

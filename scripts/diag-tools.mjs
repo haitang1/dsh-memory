@@ -11,7 +11,7 @@
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
-const indexPath = process.argv[2] || join(homedir(), '.dsh', 'profiles', 'web', 'node_modules', '@dsh-external', 'dsh-memory', 'lib', 'index.js')
+const indexPath = process.argv[2] || join(homedir(), '.dsh', 'profiles', 'web', 'node_modules', '@haitang', 'dsh-memory', 'lib', 'index.js')
 const url = 'file:///' + indexPath.replace(/\\/g, '/')
 
 const mod = await import(url)

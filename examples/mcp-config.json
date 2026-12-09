@@ -1,10 +1,10 @@
 {
   "mcpServers": {
     "dsh-memory": {
-      "command": "node",
-      "args": ["E:/git/github/dsh-Plugin/bin/dsh-memory-mcp.mjs"],
+      "command": "npx",
+      "args": ["-y", "-p", "@haitang/dsh-memory", "dsh-memory-mcp"],
       "env": {
-        "DSH_MEMORY_DIR": "C:/Users/<you>/.dsh/memories",
+        "DSH_MEMORY_DIR": "<your DSH home>/memories",
         "DSH_MEMORY_REDACT": "1"
       }
     }

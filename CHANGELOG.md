@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.6.0 (2026-12-09)
+
+### Publish on npm as `@haitang/dsh-memory` (renamed from `@dsh-external/dsh-memory`)
+
+The plugin used to ship only from GitHub (release tags and commit shas), so every
+install and update depended on GitHub connectivity. It is now published on the
+public npm registry as `@haitang/dsh-memory` and mirrored automatically by
+`registry.npmmirror.com`, which makes installs and updates one CLI command
+without a proxy:
+
+```bash
+dsh plugin --profile <profile> add '@haitang/dsh-memory@0.6.0'
+# mainland mirror:
+dsh plugin --profile <profile> add '@haitang/dsh-memory@0.6.0' --registry=https://registry.npmmirror.com
+```
+
+The package name changed because `@dsh-external` is not an npm scope this
+project can publish to. Everything else keeps its identity: the loader row id
+stays `dsh-memory` (so the settings namespace and any saved settings are
+unchanged), and the runtime, tool names, client bundle behaviour and storage
+format are identical. GitHub tags/commits remain a fallback install source.
+
+Upgrading an existing install: remove the old bundle, then install the new
+package (`dsh plugin --profile <profile> remove @dsh-external/dsh-memory`, then
+an add command above). Memory files under `$DSH_HOME/memories` are untouched.
+
+Publishing hygiene: the npm tarball no longer ships `scripts/` (Windows
+deployment helpers that embed machine-local paths) and the MCP example now runs
+the published binary through `npx` instead of a checkout path. `package.json`
+gained `repository`/`homepage`/`bugs`/`author` and `publishConfig`
+(npmjs, public), and `prepublishOnly` runs the release-consistency check.
+
+Tests: count unchanged (105); the client-bundle and settings tests now assert
+the new bundle name.
+
 ## 0.5.9 (2026-12-09)
 
 ### Take over a stale memory-dir lock instead of staying read-only forever

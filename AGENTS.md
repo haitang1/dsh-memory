@@ -5,7 +5,8 @@
 ## 1. 项目概览
 
 - **定位**：DeepSeek Harness（DSH）的类 Codex 持久记忆插件——全局摘要注入每次提示词、14 个 `memory_*` 工具读写、每轮自动蒸馏、定期合并、版本化回滚；另附独立 stdio MCP server 与 Web 设置表单（插件页行配置）。
-- **当前版本**：0.5.9（MIT，ESM，`engines: node >= 20.3`）。
+- **分发**：npm 公共包 `@haitang/dsh-memory`（v0.6.0 起；旧名 `@dsh-external/dsh-memory` 仅 GitHub 安装）。GitHub tag/commit 仍是受支持的备用安装源。
+- **当前版本**：0.6.0（MIT，ESM，`engines: node >= 20.3`）。
 - **零运行时第三方依赖**：`dependencies` 为空，只有 `peerDependencies`（见红线 3）。仓库无 lockfile、无构建步骤、无 lint/typecheck——保持可读可跑，防漂移靠 `npm run check`。
 
 ## 2. 架构与模块地图
@@ -83,17 +84,18 @@ diagnostics.json          启动诊断（工具注册、技能注册、错误）
 2. `package.json` bump 版本 + `CHANGELOG.md` 顶部新条目（`## <ver> (YYYY-MM-DD)`，写清为何修/影响面）；
 3. 同步文档：README 两语（版本、测试数、新测试文件、与 DSH 版本适配说明）、`docs/STATUS.md` 当前状态块、`lib/types/*.d.ts`（默认值注释）；
 4. `npm run check` + `npm test` 全绿；
-5. `git commit`（信息含 release: vX.Y.Z 摘要）→ `git tag -a v<ver> -m <摘要>` → `git push origin main` + 推送标签。
+5. `git commit`（信息含 release: vX.Y.Z 摘要）→ `git tag -a v<ver> -m <摘要>` → `git push origin main` + 推送标签；
+6. 发布 npm 包：确认 `npm whoami --registry=https://registry.npmjs.org` 已登录后执行 `npm publish --registry=https://registry.npmjs.org`（`publishConfig` 已指向 npmjs/public；`prepublishOnly` 会再跑一次 `check`）。国内镜像 `registry.npmmirror.com` 会自动同步，无需手动发布；首次安装可被 `minimumReleaseAge` 策略拦截，按既有做法在 profile `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude` 加一次性 `@haitang/dsh-memory@<ver>`。
 - 版本号/测试数/工具数任何一处与 README 不一致，`npm run check` 会红——这是特性，不是烦恼。
 - **改 schema 默认值时必须评估 user 层覆盖**：user 层优先级最高，旧版本固化过的旧默认值会继续覆盖新默认，使这次「修复」对已装实例完全无效（0.2.11 的 8192 就是这样被 user 层的 3000 压住的）。改默认值必须配套：运行时底线或迁移、CHANGELOG 写明升级影响与手工清理方式、README 的 Upgrade notes / 升级须知同步。
-- 历史版本标签：v0.2.5 / v0.2.6 / v0.2.7 / v0.2.8 / v0.2.9 / v0.2.10 / v0.2.11 / v0.2.12 / v0.2.13 / v0.2.14 / v0.2.15 / v0.2.16 / v0.3.0 / v0.3.1 / v0.3.2 / v0.4.0 / v0.5.0 / v0.5.1 / v0.5.2 / v0.5.3 / v0.5.4 / v0.5.5 / v0.5.6 / v0.5.7 / v0.5.8 / v0.5.9（更早版本未补标签）。
+- 历史版本标签：v0.2.5 / v0.2.6 / v0.2.7 / v0.2.8 / v0.2.9 / v0.2.10 / v0.2.11 / v0.2.12 / v0.2.13 / v0.2.14 / v0.2.15 / v0.2.16 / v0.3.0 / v0.3.1 / v0.3.2 / v0.4.0 / v0.5.0 / v0.5.1 / v0.5.2 / v0.5.3 / v0.5.4 / v0.5.5 / v0.5.6 / v0.5.7 / v0.5.8 / v0.5.9 / v0.6.0（更早版本未补标签）。
 - **`npm run check` 必须在任意 reporter 下可解析**：Node 25 在 stdout 非 TTY 时默认 `spec`（`ℹ tests N`），脚本已固定 `--test-reporter=tap` 并保留 fallback 解析；改动该脚本时不要退回只认 TAP 的正则。
 
 ## 8. 部署（现状）
 
-- 本机（2026-11-11）：Windows + DSH desktop 0.2.2-rc.1，profile 为 `~/.dsh/profiles/desktop/`；安装副本 = `node_modules/@dsh-external/dsh-memory/`，pin 在 profile `package.json`，用 `scripts/sync-install.ps1 -Backup` 同步文件、用 `dsh plugin --profile desktop add "github:haitang1/dsh-memory#<sha>"` 更新 pin（pin 指向的 commit 必须已 push 到 GitHub）。下文 Linux web profile 的记录为历史部署环境。
-- 线上 profile（历史）：`~/.dsh/profiles/web/`；`package.json` 中 `dependencies["@dsh-external/dsh-memory"] = "github:haitang1/dsh-memory#<commit-sha>"`，`dsh.profile.bundles` 含 `@dsh-external/dsh-memory`；安装副本为**无 .git 的纯文件拷贝**（`node_modules/@dsh-external/dsh-memory/`）。
-- 升级 = ①用仓库发布文件覆盖安装副本（`lib bin examples scripts cordis.patch.yml CHANGELOG.md README*.md LICENSE package.json`）②更新 profile pin 到新 sha ③重启。
+- 本机（2026-12-09）：Windows + DSH desktop 0.2.2-rc.x，profile 为 `~/.dsh/profiles/desktop/`；安装副本 = `node_modules/@haitang/dsh-memory/`，依赖是 npm 包（模板 `"@haitang/dsh-memory": "^0.6.0"`），`dsh.profile.bundles` 含 `@haitang/dsh-memory`。升级 = `dsh plugin --profile desktop add '@haitang/dsh-memory@<ver>'`（国内加 `--registry=https://registry.npmmirror.com`），或 `plugin_manager install_bundle`（同样的 spec + registry），随后重启/重挂；发布新版本前先 `npm publish`（见 §7）。
+- 旧名兼容：v0.6.0 起包名从 `@dsh-external/dsh-memory` 改为 `@haitang/dsh-memory`。旧安装需先 `dsh plugin --profile desktop remove @dsh-external/dsh-memory` 再装新包；loader row id 仍是 `dsh-memory`，设置命名空间与 `$DSH_HOME/memories` 记忆数据不受影响。历史 Linux web profile 记录见 git 历史。
+- 手工部署（离线/直接跑工作区代码）：`scripts/sync-install.ps1 -Backup`（默认目标已按新 scope 更新）把 `lib bin examples cordis.patch.yml CHANGELOG.md README*.md LICENSE package.json` 覆盖到安装副本；不修改记忆数据。
 - **重启必须用 supervised setsid 模式**：监督进程 cmdline **不得包含 pkill 模式串**（否则自杀），写独立脚本文件再由 setsid 分离执行；参考模板 `/tmp/dshweb-restart-v028.sh`（trace `/tmp/dshweb-restart-v028.trace`）。健康检查注意：`curl /` 会被 token 守卫拦出非 2xx，属误报，以**端口监听 + 服务横幅**为准。
 - **验证依据**：`$DSH_HOME/memories/diagnostics.json` 重启后更新，且 `toolsRegistered` 列出 14 工具、`skillRegistered: true`、无 `skillError`；或 `dsh pluginInventory` 显示 enable。本机（2026-09-30 实测，历史记录）运行副本为 **DSH 0.2.0-rc.2**（全局安装 `/opt/node/lib/node_modules/@deepseek-ai/dsh`，`dsh --version` = 0.2.0-rc.2；web 进程 = `node /opt/node/bin/dsh web --port 3080`，同机 `/usr/local/bin/dsh` 亦为 0.2.0-rc.2）；2026-11-11 本机为 Windows desktop profile + DSH 0.2.2-rc.1。设置接缝走 0.1.7+/0.2.x 的 `loader/volatile-update` 分支（0.1.5 已放弃，见红线 9）。
 - **本机网络坑**：到 github.com 的 git 传输走 HTTP/2 会连续超时（`git ls-remote`/`git fetch` 卡死）；加 `-c http.version=HTTP/1.1` 即可（仓库已写入 `git config http.version HTTP/1.1`）。`api.github.com`/`codeload.github.com` 正常，git 协议不可用时可 `gh api repos/haitang1/dsh-memory/tarball/<ref>` 兜底取源码。
@@ -128,6 +130,7 @@ diagnostics.json          启动诊断（工具注册、技能注册、错误）
 | **模型不遵守体积上限** | 0.5.5 加余量后实测仍未收敛：merge 输出 15,837 B（98%）、prune 只缩 173 B、摘要 97.9%、每次合并 2 次调用（2026-11-12 09:25）——提示词里的字符/字节目标整体不可靠 | 提高默认 `maxBytes` 16,000 → **24,000**、`consolidateMaxTokens` 8192 → 12288（覆盖 24 KB 摘要的 token 底线、零 `configAlerts`）；提示词目标与 prune 保留为 best-effort 与兜底；当前约 15.7 KB 摘要 ≈ 66%，prune 不再每轮触发（v0.5.6） |
 | **记忆文本被当成提示词模板** | `systemPrompt.context` 没有退出宿主的 `{{…}}` 插值：线上摘要引用了 `docker ps --format '{{.Names}}'`（raw 里还有 Vue `{{ config.APITitle }}`、Helm 片段），于是每次提示词组装抛 `malformed prompt variable reference "{{.Names}}" in context "dsh-memory"`。插件表面全正常（14 工具、设置端点、蒸馏都在跑），故障表现为宿主报错而不是记忆问题，很容易误判成宿主 bug（2026-11-18） | context 注册加 `interpolate: false`（宿主提供的显式退出口，记忆文本按字面拼接；不认识该字段的旧宿主会忽略而非报错）；host-wiring 守卫断言该退出口（v0.5.8） |
 | **残留锁导致永久只读** | 锁只在 `apply()` 时获取一次：上一宿主退出留下的锁在新宿主启动时年轻于 60 秒 stale 窗口，启动尝试合法失败后无任何重试 → 整个宿主生命周期只读（每轮蒸馏记 `no-lock`/`retry-exhausted`、合并停摆、owner 初始化被跳过），只有一条 warn，而工具/注入/设置端点全部正常，极易漏检（2026-12-09 实测 `lock owner: false`、`skips {"no-lock":11,"retry-exhausted":8}`、`last consolidation` 停一天） | 有界重试接管（15s/+30s/+60s/+120s，累计第三次越过 stale 窗口）；接管后补做 owner 初始化、同步 scoped store、触发首次合并；蒸馏重试/rollout 捕获/空闲 tick 均尝试接管，dispose 清理定时器；真持有者仍只读且计划耗尽后停止（v0.5.9） |
+| **分发改名到 npm 公共包** | 插件原先只从 GitHub（tag/commit）分发，安装/更新依赖 GitHub 连通性（本机需代理），`npm install` 不是受支持路径 | v0.6.0 起发布 npm 公共包 `@haitang/dsh-memory`（`publishConfig` 指向 npmjs public，`registry.npmmirror.com` 自动镜像）；loader row id 仍为 `dsh-memory`（设置命名空间不变）；旧名安装需先移除再装新包；npm 发布集去掉含本机路径的 `scripts/`，MCP 示例改用 `npx -p @haitang/dsh-memory dsh-memory-mcp` |
 | 常态 | DSH pre-1.0，同一 `^0.1.x` 范围内 API 可破 | 升级前验证；用 host-wiring 守卫兜底 |
 
 **维护提示**：本文件是与代码平行的文档，改版本/工具数/CI/部署方式时同步更新；若与仓库不一致，以 package.json / lib / README / CHANGELOG 为准（并修本文件）。

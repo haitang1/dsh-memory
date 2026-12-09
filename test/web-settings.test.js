@@ -302,7 +302,7 @@ test('Web route waits for the webServer service before registering', () => {
 
 test('client bundle ships only the Plugins-page form (the 0.1.5 card is gone)', () => {
   const source = readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8')
-  assert.match(source, /__ModuleLoader__\.load\(\{\s*id: '@dsh-external\/dsh-memory'/)
+  assert.match(source, /__ModuleLoader__\.load\(\{\s*id: '@haitang\/dsh-memory'/)
   assert.match(source, /exports\.inject = \['slots', 'locale'\]/)
   assert.match(source, /function apply\(ctx\)/)
   assert.match(source, /locale\.register\(NS, \{ en: en, zh: zh \}\)/)
@@ -421,7 +421,7 @@ test('client bundle registers the DSH 0.1.7 Plugins-page form on the row-config 
   const sandbox = { window: { __ModuleLoader__: { load(spec) { loaded = spec } } } }
   vm.createContext(sandbox)
   vm.runInContext(source, sandbox, { filename: 'client.js' })
-  assert.equal(loaded.id, '@dsh-external/dsh-memory')
+  assert.equal(loaded.id, '@haitang/dsh-memory')
   const exports = loaded.factory(requireMock)
 
   const injected = []
@@ -463,7 +463,7 @@ test('client bundle registers the DSH 0.1.7 Plugins-page form on the row-config 
   assert.equal(registrations.length, 1)
   const registration = registrations[0]
   assert.equal(registration.options.name, 'plugins.row.config')
-  assert.equal(registration.options.key, '@dsh-external/dsh-memory#dsh-memory')
+  assert.equal(registration.options.key, '@haitang/dsh-memory#dsh-memory')
   assert.equal(registration.options.locale, 'dsh-memory')
   // A keyed slot dispatches by key alone; `order`/`label` are list-slot fields
   // and are ignored (type-invalid) here, so they must not be passed.

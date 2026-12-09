@@ -1,6 +1,6 @@
 {
-  "name": "@dsh-external/dsh-memory",
-  "version": "0.5.9",
+  "name": "@haitang/dsh-memory",
+  "version": "0.6.0",
   "description": "Codex-like persistent memory for DeepSeek Harness: auto-injected memory summary, raw memory tools, and per-session rollout summaries distilled into a bounded global memory file.",
   "keywords": [
     "deepseek",
@@ -21,7 +21,7 @@
   "main": "lib/index.js",
   "types": "lib/types/index.d.ts",
   "bin": {
-    "dsh-memory-mcp": "./bin/dsh-memory-mcp.mjs"
+    "dsh-memory-mcp": "bin/dsh-memory-mcp.mjs"
   },
   "exports": {
     ".": {
@@ -39,13 +39,25 @@
     "lib",
     "bin",
     "examples",
-    "scripts",
     "cordis.patch.yml",
     "CHANGELOG.md",
     "README.md",
     "README.zh.md",
     "LICENSE"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haitang1/dsh-memory.git"
+  },
+  "homepage": "https://github.com/haitang1/dsh-memory#readme",
+  "bugs": {
+    "url": "https://github.com/haitang1/dsh-memory/issues"
+  },
+  "author": "haitang1",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -67,6 +79,7 @@
   "license": "MIT",
   "scripts": {
     "test": "node --test test/store.test.js test/browser.test.js test/web-settings.test.js test/volatile.test.js test/automation.test.js test/embedding.integration.test.js test/mcp.integration.test.js test/host-wiring.test.js",
-    "check": "node scripts/check-release.mjs"
+    "check": "node scripts/check-release.mjs",
+    "prepublishOnly": "node scripts/check-release.mjs"
   }
 }
